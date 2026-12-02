@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block body %}<h1>Before / after hardening</h1><p class="sub">Same company, before and after applying the recommendations.</p>
+<div class="grid g2">{% for r in [a,b] %}<div class="card"><h2>{{ r.account.alias }}</h2>{% include "_gauge.html" %}<p style="text-align:center">{{ r.passed }}/{{ r.results|length }} checks passed · {{ r.failed|length }} failed</p></div>{% endfor %}</div>
+<div class="card" style="margin-top:14px"><table><tr><th>Check</th><th>Before</th><th>After</th></tr>{% for c in a.results %}{% set c2 = b.results[loop.index0] %}<tr><td>{{ c.title }}</td><td>{{ '✓' if c.passed else '✗' }}</td><td class="{{ 'ok' if c2.passed else 'bad' }}">{{ '✓' if c2.passed else '✗' }}</td></tr>{% endfor %}</table></div>{% endblock %}

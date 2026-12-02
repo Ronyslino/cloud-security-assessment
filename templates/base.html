@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cloud Security Assessment</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"><style>.gauge{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;margin:auto}.gauge b{font-size:40px}</style></head><body>
+<header class="top"><span class="logo">CS</span><div><b>Cloud Security Assessment</b><br><small>CIS-style checks · IAM · S3 · EC2 · RDS · logging</small></div>
+<nav>{% for n in names %}<a href="/?account={{n}}" class="{{ 'on' if name==n }}">{{ n }}</a>{% endfor %}<a href="/compare" class="{{ 'on' if name=='compare' }}">Before / after</a></nav></header>
+<main>{% block body %}{% endblock %}</main><footer class="ft">Educational project · Ronys Lino Madeira · not affiliated with AWS or CIS</footer></body></html>

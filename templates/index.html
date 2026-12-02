@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block body %}
+<div class="banner">Sample accounts are fictional exports. Use <span class="mono">collect_aws.py</span> (read-only, SecurityAudit policy) to export a real account, then upload it below.</div>
+<div class="row"><div><h1>{{ r.account.alias }}</h1><p class="sub">Account {{ r.account.id }} · regions {{ r.account.regions|join(', ') }} · {{ r.results|length }} checks</p></div><span class="sp"></span>
+<form method="post" action="/upload" enctype="multipart/form-data" class="row"><input type="file" name="file" accept=".json"><button class="btn ghost">Upload export</button></form></div>
+<div class="grid g4"><div class="card">{% include "_gauge.html" %}<p class="muted" style="text-align:center;margin:8px 0 0">weighted compliance score</p></div>
+<div class="card kpi"><small>Checks passed</small><b class="ok">{{ r.passed }}<span class="muted" style="font-size:16px"> / {{ r.results|length }}</span></b></div>
+<div class="card kpi"><small>Failed · critical</small><b class="bad">{{ r.sev.critical or 0 }}</b><span>{{ r.sev.high or 0 }} high · {{ r.sev.medium or 0 }} medium · {{ r.sev.low or 0 }} low</span></div>
+<div class="card"><h2>By service</h2><table>{% for s,v in r.by_service.items() %}<tr><td>{{ s }}</td><td style="width:55%"><div class="bar"><i style="width:{{ (v[0]/v[1]*100)|round }}%"></i></div></td><td class="mono">{{ v[0] }}/{{ v[1] }}</td></tr>{% endfor %}</table></div></div>
+<div class="card" style="margin-top:14px"><h2>Results</h2><table><tr><th></th><th>Check</th><th>Service</th><th>Severity</th><th>CIS</th><th>Affected resources</th></tr>
+{% for c in r.results|sort(attribute='passed') %}<tr><td>{% if c.passed %}<span class="ok">✓</span>{% else %}<span class="bad">✗</span>{% endif %}</td><td><span class="mono muted">{{ c.id }}</span> {{ c.title }}</td><td>{{ c.service }}</td><td><span class="tag sev-{{c.severity}}">{{ c.severity }}</span></td><td class="mono">{{ c.cis }}</td><td class="mono">{{ c.resources|join(', ') or '—' }}</td></tr>{% endfor %}</table></div>{% endblock %}

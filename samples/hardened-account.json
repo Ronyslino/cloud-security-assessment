@@ -1,0 +1,137 @@
+{
+  "account": {
+    "id": "111122223333",
+    "alias": "acme-hardened (sample)",
+    "regions": [
+      "eu-south-1",
+      "eu-west-1"
+    ]
+  },
+  "iam": {
+    "root": {
+      "mfa": true,
+      "access_keys": 0,
+      "last_used_days": 120
+    },
+    "password_policy": {
+      "min_length": 14,
+      "require_symbols": true,
+      "max_age": 90,
+      "reuse_prevention": 24
+    },
+    "users": [
+      {
+        "name": "giulia",
+        "console": true,
+        "mfa": true,
+        "keys": [],
+        "policies": [
+          "ReadOnlyAccess"
+        ]
+      },
+      {
+        "name": "ci-deploy",
+        "console": false,
+        "mfa": false,
+        "keys": [
+          {
+            "age_days": 40,
+            "last_used_days": 1
+          }
+        ],
+        "policies": [
+          "deploy-least-privilege"
+        ]
+      }
+    ],
+    "custom_policies": [
+      {
+        "name": "deploy-least-privilege",
+        "statements": [
+          {
+            "Effect": "Allow",
+            "Action": [
+              "s3:PutObject"
+            ],
+            "Resource": "arn:aws:s3:::acme-public-assets/*"
+          }
+        ]
+      }
+    ]
+  },
+  "s3": [
+    {
+      "name": "acme-public-assets",
+      "public": false,
+      "block_public_access": true,
+      "encryption": true,
+      "versioning": true,
+      "logging": true,
+      "contains": "website images"
+    },
+    {
+      "name": "acme-customer-exports",
+      "public": false,
+      "block_public_access": true,
+      "encryption": true,
+      "versioning": true,
+      "logging": true,
+      "contains": "CSV exports with personal data"
+    },
+    {
+      "name": "acme-backups",
+      "public": false,
+      "block_public_access": true,
+      "encryption": true,
+      "versioning": true,
+      "logging": true
+    }
+  ],
+  "ec2": {
+    "ebs_default_encryption": true,
+    "instances": [
+      {
+        "id": "i-0a1",
+        "name": "api-1",
+        "public_ip": false,
+        "imdsv2": true
+      }
+    ],
+    "security_groups": [
+      {
+        "id": "sg-01",
+        "name": "web",
+        "ingress": [
+          {
+            "port": 443,
+            "cidr": "0.0.0.0/0"
+          }
+        ]
+      }
+    ]
+  },
+  "rds": [
+    {
+      "id": "prod-db",
+      "public": false,
+      "encrypted": true,
+      "backup_days": 14,
+      "multi_az": true
+    }
+  ],
+  "logging": {
+    "cloudtrail": {
+      "enabled": true,
+      "multi_region": true,
+      "log_validation": true
+    },
+    "guardduty": true,
+    "config": true
+  },
+  "kms": [
+    {
+      "alias": "app-key",
+      "rotation": true
+    }
+  ]
+}

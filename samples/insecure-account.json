@@ -1,0 +1,193 @@
+{
+  "account": {
+    "id": "111122223333",
+    "alias": "acme-startup (sample)",
+    "regions": [
+      "eu-south-1",
+      "eu-west-1"
+    ]
+  },
+  "iam": {
+    "root": {
+      "mfa": false,
+      "access_keys": 1,
+      "last_used_days": 3
+    },
+    "password_policy": {
+      "min_length": 8,
+      "require_symbols": false,
+      "max_age": null,
+      "reuse_prevention": 0
+    },
+    "users": [
+      {
+        "name": "ci-deploy",
+        "console": false,
+        "mfa": false,
+        "keys": [
+          {
+            "age_days": 410,
+            "last_used_days": 1
+          }
+        ],
+        "policies": [
+          "AdministratorAccess"
+        ]
+      },
+      {
+        "name": "marco",
+        "console": true,
+        "mfa": false,
+        "keys": [],
+        "policies": [
+          "PowerUserAccess"
+        ]
+      },
+      {
+        "name": "giulia",
+        "console": true,
+        "mfa": true,
+        "keys": [
+          {
+            "age_days": 30,
+            "last_used_days": 2
+          }
+        ],
+        "policies": [
+          "ReadOnlyAccess"
+        ]
+      },
+      {
+        "name": "old-intern",
+        "console": true,
+        "mfa": false,
+        "keys": [
+          {
+            "age_days": 700,
+            "last_used_days": 260
+          }
+        ],
+        "policies": [
+          "AmazonS3FullAccess"
+        ]
+      }
+    ],
+    "custom_policies": [
+      {
+        "name": "dev-all",
+        "statements": [
+          {
+            "Effect": "Allow",
+            "Action": "*",
+            "Resource": "*"
+          }
+        ]
+      }
+    ]
+  },
+  "s3": [
+    {
+      "name": "acme-public-assets",
+      "public": true,
+      "block_public_access": false,
+      "encryption": true,
+      "versioning": false,
+      "logging": false,
+      "contains": "website images"
+    },
+    {
+      "name": "acme-customer-exports",
+      "public": true,
+      "block_public_access": false,
+      "encryption": false,
+      "versioning": false,
+      "logging": false,
+      "contains": "CSV exports with personal data"
+    },
+    {
+      "name": "acme-backups",
+      "public": false,
+      "block_public_access": true,
+      "encryption": true,
+      "versioning": true,
+      "logging": true
+    }
+  ],
+  "ec2": {
+    "ebs_default_encryption": true,
+    "instances": [
+      {
+        "id": "i-0a1",
+        "name": "api-1",
+        "public_ip": true,
+        "imdsv2": false
+      },
+      {
+        "id": "i-0b2",
+        "name": "worker",
+        "public_ip": false,
+        "imdsv2": true
+      }
+    ],
+    "security_groups": [
+      {
+        "id": "sg-01",
+        "name": "web",
+        "ingress": [
+          {
+            "port": 443,
+            "cidr": "0.0.0.0/0"
+          },
+          {
+            "port": 22,
+            "cidr": "0.0.0.0/0"
+          }
+        ]
+      },
+      {
+        "id": "sg-02",
+        "name": "db-temp",
+        "ingress": [
+          {
+            "port": 5432,
+            "cidr": "0.0.0.0/0"
+          }
+        ]
+      },
+      {
+        "id": "sg-03",
+        "name": "debug",
+        "ingress": [
+          {
+            "port": "all",
+            "cidr": "0.0.0.0/0"
+          }
+        ]
+      }
+    ]
+  },
+  "rds": [
+    {
+      "id": "prod-db",
+      "public": true,
+      "encrypted": false,
+      "backup_days": 7,
+      "multi_az": false
+    }
+  ],
+  "logging": {
+    "cloudtrail": {
+      "enabled": true,
+      "multi_region": false,
+      "log_validation": true
+    },
+    "guardduty": false,
+    "config": true
+  },
+  "kms": [
+    {
+      "alias": "app-key",
+      "rotation": true
+    }
+  ]
+}
